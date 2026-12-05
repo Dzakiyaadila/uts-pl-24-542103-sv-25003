@@ -2,7 +2,7 @@ FROM php:8.2.35-apache-bookworm
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq-dev unzip \
-    && docker-php-ext-install pdo_pgsql \
+    && docker-php-ext-install pdo_pgsql pcntl \
     && a2enmod rewrite \
     && printf '<Directory /var/www/html/public>\n    AllowOverride All\n    Require all granted\n</Directory>\n' > /etc/apache2/conf-available/orderly.conf \
     && a2enconf orderly \
