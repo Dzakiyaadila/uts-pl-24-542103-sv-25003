@@ -22,7 +22,7 @@ async function submit() {
     })
 
     sessionStorage.setItem(TOKEN_KEY, data.token)
-    await router.replace({ name: 'orders' })
+    await router.replace({ name: 'dashboard' })
   } catch (error) {
     if (error.response?.status === 422) {
       errors.value = error.response.data.errors ?? {}
@@ -40,9 +40,13 @@ async function submit() {
 <template>
   <main class="login-page">
     <section class="panel login-card" aria-labelledby="login-title">
-      <p class="brand">ORDERLY <span> / PESANAN</span></p>
+      <p class="brand">
+        ENDPOINTWATCH <span> / API MONITORING</span>
+      </p>
       <h1 id="login-title">Masuk ke akunmu</h1>
-      <p class="muted intro">Kelola pesanan souvenir dalam satu tempat.</p>
+      <p class="muted intro">
+        Pantau kesehatan dan performa API dalam satu tempat.
+      </p>
 
       <form class="login-form" @submit.prevent="submit">
         <div class="field">

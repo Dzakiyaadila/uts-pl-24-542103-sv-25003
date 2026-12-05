@@ -1,15 +1,31 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { TOKEN_KEY } from '../services/api'
+
 import LoginView from '../views/LoginView.vue'
+import DashboardView from '../views/DashboardView.vue'
 import OrdersView from '../views/OrdersView.vue'
 import OrderFormView from '../views/OrderFormView.vue'
 import OrderDetailView from '../views/OrderDetailView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+
   routes: [
-    { path: '/', redirect: '/orders' },
-    { path: '/login', name: 'login', component: LoginView },
+    {
+      path: '/',
+      redirect: '/dashboard',
+    },
+    {
+      path: '/login',
+      name: 'login',
+      component: LoginView,
+    },
+    {
+      path: '/dashboard',
+      name: 'dashboard',
+      component: DashboardView,
+      meta: { requiresAuth: true },
+    },
     {
       path: '/orders',
       name: 'orders',
@@ -40,8 +56,13 @@ const router = createRouter({
 router.beforeEach((to) => {
   const hasToken = Boolean(sessionStorage.getItem(TOKEN_KEY))
 
-  if (to.meta.requiresAuth && !hasToken) return { name: 'login' }
-  if (to.name === 'login' && hasToken) return { name: 'orders' }
+  if (to.meta.requiresAuth && !hasToken) {
+    return { name: 'login' }
+  }
+
+  if (to.name === 'login' && hasToken) {
+    return { name: 'dashboard' }
+  }
 })
 
 export default router
