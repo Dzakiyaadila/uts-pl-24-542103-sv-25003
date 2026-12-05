@@ -6,6 +6,8 @@ import DashboardLayout from '../layouts/DashboardLayout.vue'
 
 import LoginView from '../views/LoginView.vue'
 import DashboardView from '../views/DashboardView.vue'
+import EndpointsView from '../views/EndpointsView.vue'
+import EndpointFormView from '../views/EndpointFormView.vue'
 
 import OrdersView from '../views/OrdersView.vue'
 import OrderFormView from '../views/OrderFormView.vue'
@@ -39,6 +41,30 @@ const router = createRouter({
           component: DashboardView,
           meta: {
             title: 'Overview',
+          },
+        },
+        {
+          path: 'endpoints',
+          name: 'endpoints',
+          component: EndpointsView,
+          meta: {
+            title: 'Endpoints',
+          },
+        },
+        {
+          path: 'endpoints/new',
+          name: 'endpoint-create',
+          component: EndpointFormView,
+          meta: {
+            title: 'Add endpoint',
+          },
+        },
+        {
+          path: 'endpoints/:id/edit',
+          name: 'endpoint-edit',
+          component: EndpointFormView,
+          meta: {
+            title: 'Edit endpoint',
           },
         },
       ],

@@ -60,11 +60,17 @@ async function logout() {
         <span>Overview</span>
       </RouterLink>
 
-      <div class="nav-link nav-link--disabled" aria-disabled="true">
+      <RouterLink
+        :to="{ name: 'endpoints' }"
+        class="nav-link"
+        :class="{
+          'router-link-active': $route.path.startsWith('/endpoints'),
+        }"
+        @click="mobileOpen = false"
+      >
         <Globe :size="18" />
         <span>Endpoints</span>
-        <small>Soon</small>
-      </div>
+      </RouterLink>
 
       <div class="nav-divider"></div>
 

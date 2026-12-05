@@ -18,6 +18,7 @@ import StatCard from '../components/StatCard.vue'
 import HealthChart from '../components/HealthChart.vue'
 
 import { getEndpointStatus, formatLatency, formatDate, getErrorMessage } from '../utils/monitoring'
+import { RouterLink } from 'vue-router'
 
 const endpoints = ref([])
 const loading = ref(false)
@@ -227,7 +228,7 @@ onUnmounted(() => {
             <p class="muted">Latest monitoring results</p>
           </div>
 
-          <small class="muted"> {{ summary.total }} endpoints </small>
+          <RouterLink :to="{ name: 'endpoints' }" class="button"> Manage endpoints </RouterLink>
         </header>
 
         <div v-if="!endpoints.length" class="empty-state">
@@ -236,6 +237,9 @@ onUnmounted(() => {
           <h2>No endpoints yet</h2>
 
           <p class="muted">Add an endpoint to start monitoring.</p>
+          <RouterLink :to="{ name: 'endpoint-create' }" class="button button--primary">
+            Add endpoint
+          </RouterLink>
         </div>
 
         <div v-else class="table-container">
