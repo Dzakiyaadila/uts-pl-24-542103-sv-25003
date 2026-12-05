@@ -1,4 +1,3 @@
-
 <script setup>
 import { computed } from 'vue'
 import { getStatusLabel } from '../utils/monitoring'
@@ -10,21 +9,15 @@ const props = defineProps({
   },
 })
 
-const label = computed(() =>
-  getStatusLabel(props.status),
-)
+const label = computed(() => getStatusLabel(props.status))
 </script>
 
 <template>
-  <span
-    class="monitor-status"
-    :class="`monitor-status--${status}`"
-  >
+  <span class="monitor-status" :class="`monitor-status--${status}`">
     <span class="status-dot" aria-hidden="true"></span>
     {{ label }}
   </span>
 </template>
-
 
 <style scoped>
 .monitor-status {

@@ -17,10 +17,7 @@ export const endpointService = {
   },
 
   async update(id, payload) {
-    const { data } = await api.patch(
-      `/endpoints/${id}`,
-      payload,
-    )
+    const { data } = await api.patch(`/endpoints/${id}`, payload)
 
     return data.data
   },
@@ -30,22 +27,15 @@ export const endpointService = {
   },
 
   async runCheck(id) {
-    const { data } = await api.post(
-      `/endpoints/${id}/check`,
-      null,
-      { timeout: 45000 },
-    )
+    const { data } = await api.post(`/endpoints/${id}/check`, null, { timeout: 45000 })
 
     return data.data
   },
 
   async getChecks(id, page = 1) {
-    const { data } = await api.get(
-      `/endpoints/${id}/checks`,
-      {
-        params: { page },
-      },
-    )
+    const { data } = await api.get(`/endpoints/${id}/checks`, {
+      params: { page },
+    })
 
     return data
   },

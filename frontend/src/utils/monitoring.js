@@ -1,4 +1,3 @@
-
 export function getEndpointStatus(endpoint) {
   if (!endpoint.is_active) {
     return 'paused'
@@ -8,9 +7,7 @@ export function getEndpointStatus(endpoint) {
     return 'pending'
   }
 
-  return endpoint.latest_check.is_success
-    ? 'healthy'
-    : 'failed'
+  return endpoint.latest_check.is_success ? 'healthy' : 'failed'
 }
 
 export function getStatusLabel(status) {
@@ -48,27 +45,19 @@ export function calculateUptime(checks) {
     return null
   }
 
-  const successful = checks.filter(
-    (check) => check.is_success,
-  ).length
+  const successful = checks.filter((check) => check.is_success).length
 
   return (successful / checks.length) * 100
 }
 
 export function calculateAverageLatency(checks) {
-  const validChecks = checks.filter(
-    (check) =>
-      typeof check.response_time_ms === 'number',
-  )
+  const validChecks = checks.filter((check) => typeof check.response_time_ms === 'number')
 
   if (!validChecks.length) {
     return null
   }
 
-  const total = validChecks.reduce(
-    (sum, check) => sum + check.response_time_ms,
-    0,
-  )
+  const total = validChecks.reduce((sum, check) => sum + check.response_time_ms, 0)
 
   return Math.round(total / validChecks.length)
 }
