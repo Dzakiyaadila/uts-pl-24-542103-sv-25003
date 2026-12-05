@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\EndpointCheckController;
 use App\Http\Controllers\Api\EndpointController;
 use App\Http\Controllers\Api\OrderController;
 use Illuminate\Http\Request;
@@ -33,5 +34,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::delete('/endpoints/{id}', [
         EndpointController::class, 'destroy',
+    ])->whereNumber('id');
+    Route::post('/endpoints/{id}/check', [
+        EndpointCheckController::class, 'store',
+    ])->whereNumber('id');
+
+    Route::get('/endpoints/{id}/checks', [
+        EndpointCheckController::class, 'index',
     ])->whereNumber('id');
 });

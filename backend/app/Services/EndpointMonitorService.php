@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Endpoint;
+use App\Models\EndpointCheck;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Http;
+
+class EndpointMonitorService
+{
+    public function check(Endpoint $endpoint): EndpointCheck
+    {
+        if (! in_array(
+            $endpoint->url,
+            config('endpointwatch.allowed_urls', []),
+            true
+        )) {
+            return $this->saveResult(
+                endpoint: $endpoint,
+                failureType: 'target_not_allowed',
+                failureMessage: 'Target URL is not allowed.'
+            );
+        }
+
+        $startedAt = hrtime(true);
+
+        try {
+            $response = Http::timeout($endpoint->timeout_seconds)
+                ->connectTimeout(min(5, $endpoint->timeout_seconds))
+                ->withoutRedirecting()
+                ->acceptJson()
+                ->get($endpoint->url);
+
+            $responseTime = (int) round(
+                (hrtime(true) - $startedAt) / 1_000_000
+            );
+
+            $statusCode = $response->status();
+
+            if ($statusCode !== $endpoint->expected_status) {
+                return $this->saveResult(
+                    endpoint: $endpoint,
+                    statusCode: $statusCode,
+                    responseTime: $responseTime,
+                    failureType: 'unexpected_status',
+                    failureMessage: sprintf(
+                        'Expected HTTP %d, received HTTP %d.',
+                        $endpoint->expected_status,
+                        $statusCode
+                    )
+                );
+            }
+
+            if ($responseTime > $endpoint->latency_threshold_ms) {
+                return $this->saveResult(
+                    endpoint: $endpoint,
+                    statusCode: $statusCode,
+                    responseTime: $responseTime,
+                    failureType: 'latency_exceeded',
+                    failureMessage: sprintf(
+                        'Response time exceeded %d ms.',
+                        $endpoint->latency_threshold_ms
+                    )
+                );
+            }
+
+            if ($endpoint->expect_json) {
+                json_decode($response->body());
+
+                if (json_last_error() !== JSON_ERROR_NONE) {
+                    return $this->saveResult(
+                        endpoint: $endpoint,
+                        statusCode: $statusCode,
+                        responseTime: $responseTime,
+                        failureType: 'invalid_json',
+                        failureMessage: 'Response is not valid JSON.'
+                    );
+                }
+            }
+
+            return $this->saveResult(
+                endpoint: $endpoint,
+                statusCode: $statusCode,
+                responseTime: $responseTime
+            );
+
+        } catch (ConnectionException) {
+            $elapsedTime = (int) round(
+                (hrtime(true) - $startedAt) / 1_000_000
+            );
+
+            return $this->saveResult(
+                endpoint: $endpoint,
+                responseTime: $elapsedTime,
+                failureType: 'connection_error',
+                failureMessage: 'Connection failed or timed out.'
+            );
+        }
+    }
+
+    private function saveResult(
+        Endpoint $endpoint,
+        ?int $statusCode = null,
+        ?int $responseTime = null,
+        ?string $failureType = null,
+        ?string $failureMessage = null
+    ): EndpointCheck {
+        return $endpoint->checks()->create([
+            'status_code' => $statusCode,
+            'response_time_ms' => $responseTime,
+            'is_success' => $failureType === null,
+            'failure_type' => $failureType,
+            'failure_message' => $failureMessage,
+            'checked_at' => now(),
+        ]);
+    }
+}
