@@ -258,7 +258,15 @@ onUnmounted(() => {
               <tr v-for="endpoint in endpoints" :key="endpoint.id">
                 <td>
                   <div class="endpoint-name">
-                    {{ endpoint.name }}
+                    <RouterLink
+                      :to="{
+                        name: 'endpoint-detail',
+                        params: { id: endpoint.id },
+                      }"
+                      class="endpoint-name endpoint-link"
+                    >
+                      {{ endpoint.name }}
+                    </RouterLink>
                   </div>
 
                   <div class="endpoint-url">
@@ -550,5 +558,13 @@ tbody tr:hover {
   .error-banner {
     flex-wrap: wrap;
   }
+}
+.endpoint-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.endpoint-link:hover {
+  color: var(--accent);
 }
 </style>

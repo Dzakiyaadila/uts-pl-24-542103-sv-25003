@@ -24,7 +24,7 @@ const pageTitle = computed(() => route.meta.title ?? 'Overview')
       </header>
 
       <main class="workspace-content">
-        <RouterView />
+        <RouterView :key="$route.path" />
       </main>
     </div>
   </div>

@@ -291,7 +291,17 @@ onMounted(loadEndpoints)
           </header>
 
           <div class="endpoint-identity">
-            <h2>{{ endpoint.name }}</h2>
+            <h2>
+              <RouterLink
+                :to="{
+                  name: 'endpoint-detail',
+                  params: { id: endpoint.id },
+                }"
+                class="endpoint-detail-link"
+              >
+                {{ endpoint.name }}
+              </RouterLink>
+            </h2>
 
             <p class="endpoint-url" :title="endpoint.url">
               {{ endpoint.url }}
@@ -741,5 +751,14 @@ onMounted(loadEndpoints)
   .search-box {
     flex-basis: 100%;
   }
+}
+.endpoint-detail-link {
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.endpoint-detail-link:hover {
+  color: var(--accent);
 }
 </style>
