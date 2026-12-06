@@ -53,7 +53,8 @@ class User extends Authenticatable
     {
         return $this->hasMany(Order::class);
     }
-    public function endpoints(): \Illuminate\Database\Eloquent\Relations\HasMany
+
+    public function endpoints(): HasMany
     {
         return $this->hasMany(Endpoint::class);
     }

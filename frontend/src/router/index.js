@@ -10,10 +10,6 @@ import EndpointsView from '../views/EndpointsView.vue'
 import EndpointFormView from '../views/EndpointFormView.vue'
 import EndpointDetailView from '../views/EndpointDetailView.vue'
 
-import OrdersView from '../views/OrdersView.vue'
-import OrderFormView from '../views/OrderFormView.vue'
-import OrderDetailView from '../views/OrderDetailView.vue'
-
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
 
@@ -23,7 +19,6 @@ const router = createRouter({
       name: 'login',
       component: LoginView,
     },
-
     {
       path: '/',
       component: DashboardLayout,
@@ -78,40 +73,6 @@ const router = createRouter({
         },
       ],
     },
-
-    {
-      path: '/orders',
-      name: 'orders',
-      component: OrdersView,
-      meta: {
-        requiresAuth: true,
-      },
-    },
-    {
-      path: '/orders/new',
-      name: 'order-create',
-      component: OrderFormView,
-      meta: {
-        requiresAuth: true,
-      },
-    },
-    {
-      path: '/orders/:id/edit',
-      name: 'order-edit',
-      component: OrderFormView,
-      meta: {
-        requiresAuth: true,
-      },
-    },
-    {
-      path: '/orders/:id',
-      name: 'order-detail',
-      component: OrderDetailView,
-      meta: {
-        requiresAuth: true,
-      },
-    },
-
     {
       path: '/:pathMatch(.*)*',
       redirect: '/dashboard',

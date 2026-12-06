@@ -1,4 +1,11 @@
 # Orderly API
+> **Software Evolution — EndpointWatch**
+>
+> The application has evolved into an API health and
+> performance monitoring system.
+>
+> See [EndpointWatch Documentation](docs/endpointwatch.md)
+> for the current MVP architecture, features, and setup.
 
 Aplikasi pengelolaan pesanan souvenir untuk tugas UTS Konstruksi dan
 Evolusi Perangkat Lunak. Laravel 12 menyediakan API, Vue 3 menampilkan
