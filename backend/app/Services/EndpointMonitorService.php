@@ -6,11 +6,14 @@ use App\Models\Endpoint;
 use App\Models\EndpointCheck;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class EndpointMonitorService
 {
-    public function check(Endpoint $endpoint): EndpointCheck
-    {
+    public function check(
+        Endpoint $endpoint,
+        string $actor = 'system'
+    ): EndpointCheck {
         if (! in_array(
             $endpoint->url,
             config('endpointwatch.allowed_urls', []),
@@ -18,6 +21,7 @@ class EndpointMonitorService
         )) {
             return $this->saveResult(
                 endpoint: $endpoint,
+                actor: $actor,
                 failureType: 'target_not_allowed',
                 failureMessage: 'Target URL is not allowed.'
             );
@@ -41,6 +45,7 @@ class EndpointMonitorService
             if ($statusCode !== $endpoint->expected_status) {
                 return $this->saveResult(
                     endpoint: $endpoint,
+                    actor: $actor,
                     statusCode: $statusCode,
                     responseTime: $responseTime,
                     failureType: 'unexpected_status',
@@ -55,6 +60,7 @@ class EndpointMonitorService
             if ($responseTime > $endpoint->latency_threshold_ms) {
                 return $this->saveResult(
                     endpoint: $endpoint,
+                    actor: $actor,
                     statusCode: $statusCode,
                     responseTime: $responseTime,
                     failureType: 'latency_exceeded',
@@ -71,6 +77,7 @@ class EndpointMonitorService
                 if (json_last_error() !== JSON_ERROR_NONE) {
                     return $this->saveResult(
                         endpoint: $endpoint,
+                        actor: $actor,
                         statusCode: $statusCode,
                         responseTime: $responseTime,
                         failureType: 'invalid_json',
@@ -81,6 +88,7 @@ class EndpointMonitorService
 
             return $this->saveResult(
                 endpoint: $endpoint,
+                actor: $actor,
                 statusCode: $statusCode,
                 responseTime: $responseTime
             );
@@ -92,6 +100,7 @@ class EndpointMonitorService
 
             return $this->saveResult(
                 endpoint: $endpoint,
+                actor: $actor,
                 responseTime: $elapsedTime,
                 failureType: 'connection_error',
                 failureMessage: 'Connection failed or timed out.'
@@ -101,12 +110,13 @@ class EndpointMonitorService
 
     private function saveResult(
         Endpoint $endpoint,
+        string $actor,
         ?int $statusCode = null,
         ?int $responseTime = null,
         ?string $failureType = null,
         ?string $failureMessage = null
     ): EndpointCheck {
-        return $endpoint->checks()->create([
+        $check = $endpoint->checks()->create([
             'status_code' => $statusCode,
             'response_time_ms' => $responseTime,
             'is_success' => $failureType === null,
@@ -114,5 +124,23 @@ class EndpointMonitorService
             'failure_message' => $failureMessage,
             'checked_at' => now(),
         ]);
+
+        $context = [
+            'actor' => $actor,
+            'action' => 'endpoint.check',
+            'cause' => $failureType ?? 'all_checks_passed',
+            'endpoint_id' => $endpoint->id,
+            'check_id' => $check->id,
+            'status_code' => $statusCode,
+            'response_time_ms' => $responseTime,
+        ];
+
+        if ($check->is_success) {
+            Log::info('endpoint.check_completed', $context);
+        } else {
+            Log::warning('endpoint.check_failed', $context);
+        }
+
+        return $check;
     }
 }

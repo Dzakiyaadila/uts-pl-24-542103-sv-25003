@@ -1,3 +1,9 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     image: postgres:16.15-bookworm
@@ -12,6 +18,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 30s
+    logging: *default-logging
 
   redis:
     image: redis:7.4.2-alpine
@@ -26,7 +34,9 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+      start_period: 10s
     restart: unless-stopped
+    logging: *default-logging
 
   backend:
     build:
@@ -47,10 +57,19 @@ services:
       - -c
       - php artisan migrate --force && exec apache2-foreground
     healthcheck:
-      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 80) ? 0 : 1);"]
-      interval: 5s
+      test:
+        - CMD
+        - php
+        - -r
+        - >-
+          $$context = stream_context_create(['http' => ['timeout' => 4, 'ignore_errors' => true]]);
+          $$body = @file_get_contents('http://127.0.0.1/health', false, $$context);
+          exit($$body !== false && isset($$http_response_header[0]) && preg_match('/^HTTP\/\S+ 200(?:\s|$$)/', $$http_response_header[0]) ? 0 : 1);
+      interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 3
+      start_period: 30s
+    logging: *default-logging
 
   frontend:
     build:
@@ -62,6 +81,7 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    logging: *default-logging
 
   worker:
     build:
@@ -87,6 +107,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     stop_grace_period: 60s
+    logging: *default-logging
 
   scheduler:
     build:
@@ -107,6 +128,7 @@ services:
       redis:
         condition: service_healthy
     restart: unless-stopped
+    logging: *default-logging
 
 volumes:
   orderly-db-data:

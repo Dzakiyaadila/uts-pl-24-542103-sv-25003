@@ -17,7 +17,10 @@ class EndpointCheckController extends Controller
     ): JsonResponse {
         $endpoint = $this->findOwnedEndpoint($request, $id);
 
-        $check = $monitor->check($endpoint);
+        $check = $monitor->check(
+            endpoint: $endpoint,
+            actor: 'user:'.$request->user()->id
+        );
 
         return response()->json([
             'message' => 'Endpoint check completed.',
