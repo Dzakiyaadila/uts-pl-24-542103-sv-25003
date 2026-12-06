@@ -53,4 +53,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Order::class);
     }
+
+    public function endpoints(): HasMany
+    {
+        return $this->hasMany(Endpoint::class);
+    }
 }
