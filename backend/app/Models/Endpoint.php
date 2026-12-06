@@ -30,6 +30,7 @@ class Endpoint extends Model
             'latency_threshold_ms' => 'integer',
             'expect_json' => 'boolean',
             'is_active' => 'boolean',
+            'consecutive_failures' => 'integer',
         ];
     }
 
@@ -47,5 +48,16 @@ class Endpoint extends Model
     {
         return $this->hasOne(EndpointCheck::class)
             ->latestOfMany('checked_at');
+    }
+
+    public function incidents(): HasMany
+    {
+        return $this->hasMany(Incident::class);
+    }
+
+    public function openIncident(): HasOne
+    {
+        return $this->hasOne(Incident::class)
+            ->whereNull('resolved_at');
     }
 }
