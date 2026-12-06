@@ -1,0 +1,30 @@
+groups:
+  - name: endpointwatch_availability
+    rules:
+      - alert: MonitoringTargetDown
+        expr: up{job=~"laravel|container|server|prometheus"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Monitoring target {{ $labels.job }} is down"
+          description: "Prometheus cannot scrape {{ $labels.instance }} for at least one minute."
+          action: "Check docker compose ps, inspect service logs, and verify network connectivity. Restart the affected service after identifying the cause."
+
+  - name: endpointwatch_resources
+    rules:
+      - alert: ContainerHighMemoryUsage
+        expr: |
+          sum by (container_label_com_docker_compose_service) (
+            container_memory_working_set_bytes{
+              container_label_com_docker_compose_project="orderly",
+              container_label_com_docker_compose_service!=""
+            }
+          ) > 536870912
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage on {{ $labels.container_label_com_docker_compose_service }}"
+          description: "Container service {{ $labels.container_label_com_docker_compose_service }} has exceeded 512 MiB of memory working set for at least two minutes."
+          action: "Inspect docker stats and service logs. Investigate memory growth and review resource allocation."

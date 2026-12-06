@@ -78,12 +78,11 @@ class EndpointLoggingTest extends TestCase
             ->assertJsonValidationErrors(['url']);
 
         Log::shouldHaveReceived('warning')
-            ->once()
             ->with('endpoint.validation_failed', [
                 'actor' => 'user:'.$user->id,
                 'action' => 'endpoint.create',
                 'cause' => 'validation_failed',
                 'invalid_fields' => ['url'],
-            ]);
+            ])->once();;
     }
 }
