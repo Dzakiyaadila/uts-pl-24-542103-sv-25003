@@ -11,7 +11,8 @@
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.10.1",
-        "predis/predis": "^3.8"
+        "predis/predis": "^3.8",
+        "promphp/prometheus_client_php": "2.15.1"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
