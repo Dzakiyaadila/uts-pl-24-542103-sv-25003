@@ -9,6 +9,7 @@ use App\Models\Endpoint;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 
 class EndpointController extends Controller
 {
@@ -31,6 +32,13 @@ class EndpointController extends Controller
         $endpoint = $request->user()
             ->endpoints()
             ->create($request->validated());
+
+        Log::info('endpoint.created', [
+            'actor' => 'user:'.$request->user()->id,
+            'action' => 'endpoint.create',
+            'cause' => 'created_successfully',
+            'endpoint_id' => $endpoint->id,
+        ]);
 
         return response()->json([
             'message' => 'Endpoint created successfully.',

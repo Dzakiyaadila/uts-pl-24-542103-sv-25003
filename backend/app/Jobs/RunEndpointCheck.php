@@ -39,6 +39,9 @@ class RunEndpointCheck implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        $monitor->check($endpoint);
+        $monitor->check(
+            endpoint: $endpoint,
+            actor: 'worker'
+        );
     }
 }
