@@ -2,7 +2,15 @@
 import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
-import { Activity, LayoutDashboard, Globe, LogOut, Menu, X } from 'lucide-vue-next'
+import {
+  Activity,
+  LayoutDashboard,
+  Globe,
+  AlertCircle,
+  LogOut,
+  Menu,
+  X,
+} from 'lucide-vue-next'
 
 import api, { TOKEN_KEY } from '../services/api'
 
@@ -41,7 +49,11 @@ async function logout() {
   </button>
 
   <aside class="sidebar" :class="{ 'sidebar--open': mobileOpen }">
-    <RouterLink to="/dashboard" class="brand" @click="mobileOpen = false">
+    <RouterLink
+      to="/dashboard"
+      class="brand"
+      @click="mobileOpen = false"
+    >
       <div class="brand-icon">
         <Activity :size="23" />
       </div>
@@ -55,7 +67,11 @@ async function logout() {
     <nav class="navigation">
       <p class="nav-label">WORKSPACE</p>
 
-      <RouterLink to="/dashboard" class="nav-link" @click="mobileOpen = false">
+      <RouterLink
+        to="/dashboard"
+        class="nav-link"
+        @click="mobileOpen = false"
+      >
         <LayoutDashboard :size="18" />
         <span>Overview</span>
       </RouterLink>
@@ -70,6 +86,15 @@ async function logout() {
       >
         <Globe :size="18" />
         <span>Endpoints</span>
+      </RouterLink>
+
+      <RouterLink
+        :to="{ name: 'incidents' }"
+        class="nav-link"
+        @click="mobileOpen = false"
+      >
+        <AlertCircle :size="18" />
+        <span>Incidents</span>
       </RouterLink>
 
       <div class="nav-divider"></div>
@@ -92,13 +117,17 @@ async function logout() {
         Development
       </div>
 
-      <button class="logout-button" :disabled="loggingOut" @click="logout">
+      <button
+        class="logout-button"
+        :disabled="loggingOut"
+        @click="logout"
+      >
         <LogOut :size="18" />
 
         {{ loggingOut ? 'Signing out...' : 'Sign out' }}
       </button>
 
-      <small class="version"> EndpointWatch v0.1.0 </small>
+      <small class="version">EndpointWatch v0.1.0</small>
     </div>
   </aside>
 </template>

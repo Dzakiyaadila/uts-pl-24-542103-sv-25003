@@ -5,11 +5,16 @@ namespace App\Services;
 use App\Models\Endpoint;
 use App\Models\EndpointCheck;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class EndpointMonitorService
 {
+    public function __construct(
+        private readonly IncidentService $incidentService
+    ) {}
+
     public function check(
         Endpoint $endpoint,
         string $actor = 'system'
@@ -116,14 +121,33 @@ class EndpointMonitorService
         ?string $failureType = null,
         ?string $failureMessage = null
     ): EndpointCheck {
-        $check = $endpoint->checks()->create([
-            'status_code' => $statusCode,
-            'response_time_ms' => $responseTime,
-            'is_success' => $failureType === null,
-            'failure_type' => $failureType,
-            'failure_message' => $failureMessage,
-            'checked_at' => now(),
-        ]);
+        $check = DB::transaction(function () use (
+            $endpoint,
+            $statusCode,
+            $responseTime,
+            $failureType,
+            $failureMessage
+        ): EndpointCheck {
+            $lockedEndpoint = Endpoint::query()
+                ->lockForUpdate()
+                ->findOrFail($endpoint->id);
+
+            $check = $lockedEndpoint->checks()->create([
+                'status_code' => $statusCode,
+                'response_time_ms' => $responseTime,
+                'is_success' => $failureType === null,
+                'failure_type' => $failureType,
+                'failure_message' => $failureMessage,
+                'checked_at' => now(),
+            ]);
+
+            $this->incidentService->recordResult(
+                $lockedEndpoint,
+                $check
+            );
+
+            return $check;
+        }, 3);
 
         $context = [
             'actor' => $actor,

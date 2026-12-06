@@ -9,6 +9,7 @@ import DashboardView from '../views/DashboardView.vue'
 import EndpointsView from '../views/EndpointsView.vue'
 import EndpointFormView from '../views/EndpointFormView.vue'
 import EndpointDetailView from '../views/EndpointDetailView.vue'
+import IncidentsView from '../views/IncidentsView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -69,6 +70,14 @@ const router = createRouter({
           component: EndpointDetailView,
           meta: {
             title: 'Endpoint details',
+          },
+        },
+        {
+          path: 'incidents',
+          name: 'incidents',
+          component: IncidentsView,
+          meta: {
+            title: 'Incidents',
           },
         },
       ],
