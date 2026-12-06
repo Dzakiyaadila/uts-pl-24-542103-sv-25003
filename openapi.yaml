@@ -1,0 +1,146 @@
+openapi: 3.0.3
+
+info:
+  title: EndpointWatch - Incident Tracking API
+  version: 1.0.0
+  description: >
+    API contract for Automatic Incident Tracking,
+    scoped to KEPL Assignment 8 (P11b).
+
+servers:
+  - url: http://localhost:8081/api
+    description: Local Docker Compose environment
+
+tags:
+  - name: Incidents
+    description: Automatic endpoint incident tracking
+
+paths:
+  /incidents:
+    get:
+      tags:
+        - Incidents
+      summary: List incidents owned by the authenticated user
+      operationId: listIncidents
+      description: >
+        Returns incidents belonging to endpoints owned
+        by the authenticated user, ordered by opened_at
+        in descending order and id in descending order.
+
+      security:
+        - bearerAuth: []
+
+      responses:
+        "200":
+          description: Incident list retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Incident"
+              examples:
+                success:
+                  summary: Incident list
+                  value:
+                    data:
+                      - id: 1
+                        endpoint_id: 5
+                        endpoint_name: Production API
+                        status: open
+                        opened_at: "2026-12-06T08:00:00Z"
+                        resolved_at: null
+
+                      - id: 2
+                        endpoint_id: 3
+                        endpoint_name: Website
+                        status: resolved
+                        opened_at: "2026-12-06T06:00:00Z"
+                        resolved_at: "2026-12-06T06:15:00Z"
+
+                empty:
+                  summary: No incidents found
+                  value:
+                    data: []
+
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Unauthenticated.
+
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                message: Server Error
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Laravel Sanctum personal access token
+
+  schemas:
+    Incident:
+      type: object
+      required:
+        - id
+        - endpoint_id
+        - endpoint_name
+        - status
+        - opened_at
+        - resolved_at
+
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+
+        endpoint_id:
+          type: integer
+          format: int64
+          example: 5
+
+        endpoint_name:
+          type: string
+          example: Production API
+
+        status:
+          type: string
+          enum:
+            - open
+            - resolved
+          description: >
+            Derived from resolved_at.
+            Null means open; otherwise resolved.
+
+        opened_at:
+          type: string
+          format: date-time
+
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    ErrorResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
